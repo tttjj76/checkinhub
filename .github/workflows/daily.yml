@@ -15,13 +15,13 @@ on:
         default: all
   schedule:
     # 每天两次：
-    # 1) UTC 04:00 = 北京 12:00，全部平台一起跑并推送汇总；
-    # 2) UTC 12:20 = 北京 20:20，只补跑网易云小众听歌。服务端每次下发的推荐
+    # 1) UTC 04:05 = 北京 12:05，全部平台一起跑并推送汇总；
+    # 2) UTC 12:25 = 北京 20:25，只补跑网易云小众听歌。服务端每次下发的推荐
     #    歌单数量不固定（常见 4-10 首），中午拉几首就做几首，晚上补跑能继续
     #    把当天额度做满（每日上限 10 首）。补跑不推送，结果写进运行日志。
     # 注意：GitHub 的 cron 在整点/高负载时可能延迟数小时。
-    - cron: "0 4 * * *"
-    - cron: "20 12 * * *"
+    - cron: "5 4 * * *"
+    - cron: "25 12 * * *"
 
 permissions:
   # 私有仓库需要写回 WorkBuddy 轮换后的 Token
@@ -39,8 +39,8 @@ jobs:
     env:
       # 定时触发跑全部平台；手动触发时可用 platform 只跑单个平台。
       PLATFORM: ${{ github.event.inputs.platform || 'all' }}
-      # 北京时间 20:20 的那次 schedule 只补跑网易云小众听歌，不推送。
-      NIGHTLY: ${{ github.event.schedule == '20 12 * * *' && '1' || '0' }}
+      # 北京时间 20:25 的那次 schedule 只补跑网易云小众听歌，不推送。
+      NIGHTLY: ${{ github.event.schedule == '25 12 * * *' && '1' || '0' }}
       WORKBUDDY_REFRESH_TOKEN: ${{ secrets.WORKBUDDY_REFRESH_TOKEN }}
       TIEBA_BDUSS: ${{ secrets.TIEBA_BDUSS }}
       BILIBILI_ACCOUNTS: ${{ secrets.BILIBILI_ACCOUNTS }}
@@ -50,7 +50,7 @@ jobs:
       # 不需要改工作流。可选：NETEASE_INDIE_LISTEN_TIMES（默认 5）、
       # NETEASE_INDIE_LISTEN_INTERVAL（默认 180 秒）。
       # 注意：每次下发的推荐歌单数量不固定（常见 4-10 首），第一次拉几首就做几首；
-      # 晚上 20:20 的第二次运行会自动补跑，直到当天 10 首上限。
+      # 晚上 20:25 的第二次运行会自动补跑，直到当天 10 首上限。
       NETEASE_INDIE_LISTEN: ${{ vars.NETEASE_INDIE_LISTEN || '0' }}
       NETEASE_INDIE_LISTEN_TIMES: ${{ vars.NETEASE_INDIE_LISTEN_TIMES || '5' }}
       NETEASE_INDIE_LISTEN_INTERVAL: ${{ vars.NETEASE_INDIE_LISTEN_INTERVAL || '180' }}
